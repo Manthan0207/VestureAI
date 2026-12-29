@@ -6,7 +6,6 @@ import crypto from 'crypto'
 import cloudinary from '../utils/cloudinary.config.js';
 import { Order } from '../models/orders.model.js';
 import mongoose from 'mongoose';
-import { response } from 'express';
 import { Product } from '../models/product.model.js';
 
 export const signup = async (req, res) => {
@@ -117,6 +116,10 @@ export const login = async (req, res) => {
         const isPasswordValid = await bcryptjs.compare(password, user.password)
         if (!isPasswordValid) {
             return res.status(400).json({ success: false, message: " Invalid Credentials" })
+        }
+
+        if (user.is2FA) {
+            return res.status(403).json({ success: false, message: "Two-factor verification required" })
         }
 
         generateTokenAndSetCookie(res, user._id)
@@ -410,8 +413,10 @@ export const updateUserProfile = async (req, res) => {
     try {
         const { image, imageChanged, name, gender, ageRange, bodyType, preferredClothingStyle, favColor, address, skintone, phone } = req.body;
 
+        let userImage = image;
         if (imageChanged) {
-            const response = await cloudinary.uploader.upload(image);
+            const uploaded = await cloudinary.uploader.upload(image);
+            userImage = uploaded.secure_url;
         }
         let minAge = null;
         let maxAge = null;
@@ -437,7 +442,7 @@ export const updateUserProfile = async (req, res) => {
         }
         const updateUser = await User.findByIdAndUpdate(id, {
             $set: {
-                userImage: imageChanged ? response.secure_url : image,
+                userImage,
                 name,
                 gender,
                 ageRange,
@@ -542,7 +547,7 @@ export const checkLoginCredentials = async (req, res) => {
 
 
 
-        res.status(200).json({ success: true, message: "Credentials Verified", user: getUser.is2FA ? getUser : null })
+        res.status(200).json({ success: true, message: "Credentials Verified", user: getUser.is2FA ? { is2FA: true } : null })
     } catch (error) {
         console.log("Error in checkLoginCredentials", error.message);
         res.status(500).json({ success: false, message: "Internal Server Error" })

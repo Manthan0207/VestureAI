@@ -163,7 +163,7 @@ export const deleteProduct = async (req, res) => {
     }
 
     try {
-        const result = await Product.deleteOne({ _id: prodId });
+        const result = await Product.deleteOne({ _id: prodId, seller: req.userId });
 
         if (result.deletedCount === 0) {
             return res

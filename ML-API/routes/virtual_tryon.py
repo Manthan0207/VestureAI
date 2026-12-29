@@ -43,6 +43,7 @@ async def virtual_tryon(
 ):
     print("hi_vton")
     temp_path = None
+    vton_temp_path = None
     try:
         garm_img.file.seek(0)
         detection_result = detect_faces_and_bodies(garm_img)
@@ -62,10 +63,10 @@ async def virtual_tryon(
         else:
             temp_path = save_upload_file_tmp(garm_img)
 
-        # Run virtual try-on
-        with open(temp_path, "rb") as f:
-            temp_upload = UploadFile(filename=os.path.basename(temp_path), file=f)
-            result = await handle_virtual_tryon(vton_img, temp_upload)
+        vton_temp_path = save_upload_file_tmp(vton_img)
+
+        # Run virtual try-on (the service expects file paths, not UploadFile objects)
+        result = await handle_virtual_tryon(vton_temp_path, temp_path)
 
         return result
 
@@ -73,11 +74,12 @@ async def virtual_tryon(
         raise HTTPException(status_code=500, detail=f"Virtual try-on failed: {str(e)}")
 
     finally:
-        if temp_path and os.path.exists(temp_path):
-            try:
-                os.remove(temp_path)
-            except Exception as cleanup_error:
-                print(f"Warning: Could not delete temp file {temp_path}: {cleanup_error}")
+        for path in (temp_path, vton_temp_path):
+            if path and os.path.exists(path):
+                try:
+                    os.remove(path)
+                except Exception as cleanup_error:
+                    print(f"Warning: Could not delete temp file {path}: {cleanup_error}")
 
 
 # @router.post("/virtual-tryon")

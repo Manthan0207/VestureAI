@@ -93,7 +93,7 @@ function ProductDetailPage() {
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.detail || "Something went wrong");
-            setTryOnResult(data.result[0]);
+            setTryOnResult(data.result[0].image);
             setShowTryOnModal(true);
             console.log(data.result);
             console.log(data.res);
