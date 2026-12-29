@@ -147,7 +147,7 @@ color_to_group = {
 skintone_to_color_group = {
     "light": ["dark", "cool"],
     "mid-light": ["warm", "neutral"],
-    "mid-dark": ["light", "warm"],
+    "med-dark": ["light", "warm"],
     "dark": ["light", "bright"]
 }
 

@@ -17,6 +17,6 @@ router.get('/product/:id', verifyToken, getSingleProduct)
 
 router.patch('/update-product/:id', verifyToken, updateProduct)
 
-router.delete('/delete-product', deleteProduct)
+router.delete('/delete-product', verifyToken, deleteProduct)
 
 export default router;

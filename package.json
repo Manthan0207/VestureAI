@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/Manthan0207/FashionAI#readme",
   "dependencies": {
+    "axios": "^1.9.0",
     "bcryptjs": "^3.0.2",
     "cloudinary": "^2.6.1",
     "cookie-parser": "^1.4.7",
