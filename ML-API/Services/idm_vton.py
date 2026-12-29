@@ -4,6 +4,7 @@ import tempfile
 import os
 from typing import Union
 import base64
+import mimetypes
 
 # Global client (only initialized once)
 client = Client("yisol/IDM-VTON")
@@ -39,16 +40,13 @@ async def handle_virtual_tryon(vton_img: str, temp_upload: str) -> str:
             seed=42,
             api_name="/tryon"
         )
-        # return result  # usually a URL
+        # result is a tuple of file paths: (output image, masked image)
         processed_results = []
-        for item in result:
-            if item.get('image'):
-                with open(item['image'], "rb") as img_file:
-                    encoded = base64.b64encode(img_file.read()).decode('utf-8')
-                    processed_results.append({
-                        'image': f"data:image/webp;base64,{encoded}",
-                        'caption': item.get('caption')
-                    })
+        for image_path in result:
+            mime = mimetypes.guess_type(image_path)[0] or "image/png"
+            with open(image_path, "rb") as img_file:
+                encoded = base64.b64encode(img_file.read()).decode('utf-8')
+            processed_results.append({'image': f"data:{mime};base64,{encoded}"})
 
         return {"result": processed_results}
     except Exception as e:
