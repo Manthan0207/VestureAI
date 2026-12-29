@@ -187,7 +187,7 @@ export const changeProductStatus = async (req, res) => {
     const { prodId } = req.body;
 
     try {
-        const product = await Product.findById(prodId);
+        const product = await Product.findOne({ _id: prodId, seller: req.userId });
 
         if (!product)
             return res.status(404).json({ success: false, message: "Product not found" });
